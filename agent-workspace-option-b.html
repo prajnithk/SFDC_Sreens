@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent workspace · Option B (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#EEF1F5;--card:#FFFFFF;--line:#D9DEE6;--line-soft:#F0F2F5;--text:#1F2937;--muted:#5B6473;--bar:#E3E7ED;--accent:#1B5FD6;--accent-dark:#14479F;--accent-soft:#E8F0FD;--accent-line:#C9D9F5;--ok:#16794C;--ok-soft:#E6F4EC;--input:#C3CAD5}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--ground);font-size:13px}
+button{font:inherit;cursor:pointer}
+h2,h3{margin:0}
+.app{height:100vh;display:flex;flex-direction:column;min-width:0}
+
+/* Console header */
+.topbar{background:#1E2A3B;color:#fff;display:flex;align-items:flex-end;gap:16px;padding:0 16px;min-height:44px;flex-wrap:wrap}
+.topbar .brand{font-weight:700;font-size:14px;align-self:center;margin-right:8px}
+.topbar .tab{color:#C9D2DE;padding:9px 4px}
+.topbar .tab.active{background:var(--ground);color:var(--text);font-weight:600;padding:9px 14px;border-radius:6px 6px 0 0}
+.highlights{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:12px}
+.avatar{width:40px;height:40px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700}
+.who .name{font-size:17px;font-weight:700}
+.sub{font-size:12px;color:var(--muted)}
+.stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.stat .v{font-size:14px;font-weight:600}
+.chip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.ok{color:var(--ok);background:var(--ok-soft);font-size:12px;padding:4px 10px}
+.chip.accent{color:var(--accent);background:var(--accent-soft)}
+.chip.grey{color:var(--muted);background:var(--ground)}
+.actions{margin-left:auto;display:flex;gap:8px}
+.btn{font-size:13px;font-weight:600;border-radius:6px;padding:0 16px;min-height:40px;border:1px solid var(--input);background:#fff;color:var(--text)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.small{font-size:12px;min-height:32px;padding:0 12px}
+.btn.outline{color:var(--accent);border-color:var(--accent)}
+
+/* Layout toolbar */
+.toolbar{display:flex;align-items:center;gap:12px;padding:10px 12px 0;flex-wrap:wrap}
+.toolbar .lbl{font-size:12px;font-weight:600;color:var(--muted)}
+.seg{display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px}
+.seg button{font-size:12px;font-weight:600;border:0;border-radius:6px;padding:0 12px;min-height:32px;background:transparent;color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.custom{font-size:11px;font-weight:600;color:var(--muted);background:#fff;border:1px dashed var(--input);padding:3px 8px;border-radius:999px}
+.toggle{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer}
+.toggle input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.hint{margin-left:auto;font-size:12px;color:var(--muted)}
+
+/* Columns */
+.cols{flex:1;min-height:0;display:flex;gap:4px;padding:10px 12px 12px}
+.col{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.col.side{flex:0 0 25%}
+.col.center{flex:1 1 0}
+.colhead{display:flex;align-items:center;gap:8px;min-height:32px}
+.colhead h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.iconbtn{margin-left:auto;width:32px;height:32px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text);display:flex;align-items:center;justify-content:center}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
+.grip{flex:0 0 14px;align-self:stretch;border:0;padding:0;background:transparent;cursor:col-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
+.grip span{width:4px;height:64px;border-radius:2px;background:var(--input)}
+.grip:hover span,.grip:focus-visible span,.grip.dragging span{background:var(--accent)}
+.grip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.rail{flex:0 0 56px;border:1px solid var(--line);background:#fff;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0;color:var(--text)}
+.rail.left{margin-right:8px}
+.rail.right{margin-left:8px;border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+.vert{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.rail.left .vert{color:var(--muted)}
+.mini{font-size:10px;font-weight:700;padding:3px 5px;border-radius:4px;background:var(--ground)}
+.mini.ok{color:var(--ok);background:var(--ok-soft)}
+.count{min-width:24px;height:24px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card.ai{border-color:var(--accent-line)}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.cardhead h3{font-size:13px;font-weight:600}
+.src{font-size:11px;color:var(--muted)}
+.bar{display:block;height:8px;border-radius:4px;background:var(--bar)}
+.field{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line-soft)}
+.field .k{flex:0 0 44%;font-size:12px;color:var(--muted)}
+.field .bar{flex:1}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.inbox{height:34px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;padding:0 10px}
+.k2{font-size:12px;color:var(--muted);margin-bottom:4px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:flex;align-items:center;gap:10px}
+.dot{flex:0 0 24px;height:24px;border-radius:999px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;background:var(--ground);color:var(--muted)}
+.dot.done{background:var(--ok-soft);color:var(--ok)}
+.dot.now{background:var(--accent);color:#fff}
+.comment{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line-soft)}
+.comment .d{flex:0 0 72px;font-size:12px;color:var(--muted)}
+.comment .t{flex:1;display:flex;flex-direction:column;gap:6px}
+.sugg{border:1px solid var(--bar);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.sugg .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.sugg.used{border-color:var(--ok);background:#F6FBF8}
+.chat{display:flex;flex-direction:column;gap:10px}
+.bubble{border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;line-height:1.45}
+.bubble.me{align-self:flex-end;max-width:78%;background:var(--accent-soft);border-bottom-right-radius:2px}
+.bubble.bot{max-width:92%;background:#F4F6F9;border-bottom-left-radius:2px}
+.me .bar{background:var(--accent-line)}
+.bot .bar{background:#DCE1E8}
+.tbl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:2px}
+.tbl span{height:14px;border-radius:3px;background:#fff}
+.tbl span.h{background:#DCE1E8}
+.ask{display:flex;gap:8px;align-items:center}
+.ask input{flex:1;min-width:0;height:44px;border:1px solid var(--input);border-radius:6px;padding:0 12px;font:inherit;color:var(--text)}
+.send{flex:0 0 44px;height:44px;border-radius:6px;border:0;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Utility bar + toast */
+.utility{height:32px;flex:0 0 32px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 12px;font-size:12px}
+.utility .item{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:4px;color:var(--muted)}
+.utility .item.on{background:var(--ground);color:var(--text);font-weight:600}
+.toast{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);background:#1E2A3B;color:#fff;font-size:13px;font-weight:500;padding:10px 16px;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.25)}
+
+@media (max-width:900px){.app{height:auto}.cols{flex-direction:column}.col.side,.col.center{flex:1 1 auto !important}.grip{display:none !important}.rail{flex:0 0 auto;flex-direction:row;padding:10px 14px}.vert{writing-mode:horizontal-tb;transform:none}.hint{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Console header -->
+  <div class="topbar">
+    <span class="brand">Provider Contact Center</span>
+    <span class="tab active">Call · [Provider name]</span>
+    <span class="tab">Cases</span>
+    <span class="tab">Knowledge</span>
+  </div>
+  <div class="highlights">
+    <div class="who">
+      <div class="avatar" aria-hidden="true">PR</div>
+      <div><div class="name">[Provider name]</div><div class="sub">NPI [NPI] · TIN [Tax ID]</div></div>
+    </div>
+    <div class="stat"><div class="k">Call time</div><div class="v" id="timer">00:00</div></div>
+    <div class="stat"><div class="k">Case</div><div class="v">[Case #]</div></div>
+    <div class="stat"><div class="k">Call reason</div><div class="v">[Reason]</div></div>
+    <div class="stat"><div class="k">SLA due</div><div class="v">[Date / time]</div></div>
+    <span class="chip ok" id="verified">Verified</span>
+    <div class="actions">
+      <button type="button" class="btn">Transfer</button>
+      <button type="button" class="btn primary">Wrap up</button>
+    </div>
+  </div>
+
+  <!-- Layout toolbar -->
+  <div class="toolbar">
+    <span class="lbl">Layout</span>
+    <div class="seg" role="group" aria-label="Layout presets">
+      <button type="button" data-preset="start" aria-pressed="false">Call start</button>
+      <button type="button" data-preset="investigate" aria-pressed="true">Investigating</button>
+      <button type="button" data-preset="wrap" aria-pressed="false">Wrap-up</button>
+      <button type="button" data-preset="focus" aria-pressed="false">Focus on case</button>
+    </div>
+    <span class="custom" id="customChip" hidden>Custom</span>
+    <label class="toggle"><input type="checkbox" id="autoToggle" checked> Switch with call phase</label>
+    <button type="button" class="btn small outline" id="nextPhase">Simulate next call phase</button>
+    <span class="hint">Drag a divider or use arrow keys · Saved for each agent</span>
+    <button type="button" class="btn small" id="reset" style="color:var(--accent)">Reset</button>
+  </div>
+
+  <main class="cols" id="cols">
+
+    <!-- LEFT: screen pop -->
+    <section class="col side" id="leftCol" aria-label="Screen pop">
+      <div class="colhead">
+        <h2>Screen pop</h2><span class="chip accent" id="leftBadge">22%</span>
+        <button type="button" class="iconbtn" id="collapseLeft" aria-label="Collapse screen pop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+      <div class="scroll">
+        <div class="card">
+          <div class="cardhead"><h3>Provider details</h3><span class="src">Provider API</span></div>
+          <div class="field"><span class="k">Specialty</span><span class="bar" style="max-width:70%"></span></div>
+          <div class="field"><span class="k">Network status</span><span class="bar" style="max-width:45%"></span></div>
+          <div class="field"><span class="k">Service address</span><span class="bar" style="max-width:90%"></span></div>
+          <div class="field"><span class="k">Phone</span><span class="bar" style="max-width:55%"></span></div>
+        </div>
+        <div class="card">
+          <div class="cardhead"><h3>Eligibility</h3><span class="src">Eligibility API</span></div>
+          <div class="field"><span class="k">Member plan</span><span class="bar" style="max-width:80%"></span></div>
+          <div class="field"><span class="k">Coverage dates</span><span class="bar" style="max-width:60%"></span></div>
+          <div class="field"><span class="k">Status</span><span class="bar" style="max-width:35%"></span></div>
+        </div>
+        <div class="card">
+          <div class="cardhead"><h3>Prior authorizations</h3><span class="src">Prior auth API</span></div>
+          <div class="field"><span class="k">[PA #] · Open</span><span class="bar" style="max-width:60%"></span></div>
+          <div class="field"><span class="k">[PA #] · Pending</span><span class="bar" style="max-width:75%"></span></div>
+          <div class="field"><span class="k">[PA #] · Approved</span><span class="bar" style="max-width:50%"></span></div>
+        </div>
+        <div class="card">
+          <div class="cardhead"><h3>Recent claims</h3><span class="src">Claims API</span></div>
+          <div class="field"><span class="k">[Claim #] · [DOS]</span><span class="bar" style="max-width:65%"></span></div>
+          <div class="field"><span class="k">[Claim #] · [DOS]</span><span class="bar" style="max-width:50%"></span></div>
+          <div class="field"><span class="k">[Claim #] · [DOS]</span><span class="bar" style="max-width:80%"></span></div>
+        </div>
+        <div class="card">
+          <div class="cardhead"><h3>Billing</h3><span class="src">Billing API</span></div>
+          <div class="field"><span class="k">Last payment</span><span class="bar" style="max-width:55%"></span></div>
+          <div class="field"><span class="k">Open balance</span><span class="bar" style="max-width:40%"></span></div>
+        </div>
+      </div>
+    </section>
+    <button type="button" class="grip" id="gripLeft" aria-label="Resize screen pop (left and right arrow keys)"><span aria-hidden="true"></span></button>
+    <button type="button" class="rail left" id="railLeft" aria-label="Expand screen pop" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      <span class="vert">Screen pop</span>
+      <span class="mini ok">ELIG</span><span class="mini">PA [#]</span><span class="mini">CLM [#]</span>
+    </button>
+
+    <!-- CENTER: case -->
+    <section class="col center" aria-label="Case">
+      <div class="colhead"><h2>Case</h2><span class="chip accent" id="centerBadge">44%</span></div>
+      <div class="scroll">
+        <div class="card">
+          <div class="cardhead" style="margin-bottom:10px;justify-content:flex-start">
+            <h3>Case details</h3><span class="src" style="font-size:12px">Case [Case #]</span>
+            <button type="button" class="btn small outline" style="margin-left:auto">Save</button>
+          </div>
+          <div class="grid2">
+            <div><div class="k2">Case type</div><div class="inbox"><span class="bar" style="width:60%"></span></div></div>
+            <div><div class="k2">Call reason</div><div class="inbox"><span class="bar" style="width:75%"></span></div></div>
+            <div><div class="k2">Status</div><div class="inbox"><span class="bar" style="width:40%"></span></div></div>
+            <div><div class="k2">Priority</div><div class="inbox"><span class="bar" style="width:30%"></span></div></div>
+            <div><div class="k2">Department</div><div class="inbox"><span class="bar" style="width:55%"></span></div></div>
+            <div><div class="k2">Resolution</div><div class="inbox"><span class="bar" style="width:70%"></span></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="cardhead" style="margin-bottom:10px"><h3>Call script and decision tree</h3></div>
+          <ol class="steps">
+            <li><span class="dot done">1</span>Greet and verify provider</li>
+            <li><span class="dot done">2</span>Confirm reason for call</li>
+            <li><span class="dot now">3</span>Resolve or route (decision tree)</li>
+            <li><span class="dot">4</span>Recap and set expectations</li>
+          </ol>
+        </div>
+        <div class="card">
+          <div class="cardhead" style="justify-content:flex-start"><h3>Case comment history</h3><span class="src" style="font-size:12px">Last 2 years · this provider</span></div>
+          <div id="comments">
+            <div class="comment"><span class="d">[Date]</span><div class="t"><span class="bar" style="width:90%"></span><span class="bar" style="width:60%"></span></div></div>
+            <div class="comment"><span class="d">[Date]</span><div class="t"><span class="bar" style="width:80%"></span><span class="bar" style="width:45%"></span></div></div>
+            <div class="comment"><span class="d">[Date]</span><div class="t"><span class="bar" style="width:95%"></span><span class="bar" style="width:70%"></span></div></div>
+            <div class="comment"><span class="d">[Date]</span><div class="t"><span class="bar" style="width:70%"></span><span class="bar" style="width:35%"></span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: agent assist -->
+    <button type="button" class="rail right" id="railRight" aria-label="Expand agent assist, 3 new suggestions" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      <span class="count">3</span>
+      <span class="vert">Agent assist</span>
+    </button>
+    <button type="button" class="grip" id="gripRight" aria-label="Resize agent assist (left and right arrow keys)"><span aria-hidden="true"></span></button>
+    <section class="col side" id="rightCol" aria-label="Agent assist">
+      <div class="colhead">
+        <h2>Agent assist</h2><span class="chip accent" id="rightBadge">34%</span>
+        <button type="button" class="iconbtn" id="collapseRight" aria-label="Collapse agent assist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="scroll">
+        <div class="card ai">
+          <div class="cardhead"><h3>Likely reason for call</h3><span class="chip accent">Confidence [High]</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px"><span class="bar" style="width:92%"></span><span class="bar" style="width:64%"></span></div>
+        </div>
+        <div class="card">
+          <div class="cardhead" style="margin-bottom:0"><h3>Suggested answers</h3></div>
+          <div class="sugg"><span class="bar" style="width:95%"></span><span class="bar" style="width:60%"></span>
+            <div class="row"><span class="chip grey">Claims API</span><button type="button" class="btn small outline use">Use answer</button></div></div>
+          <div class="sugg"><span class="bar" style="width:85%"></span><span class="bar" style="width:50%"></span>
+            <div class="row"><span class="chip grey">Case history</span><button type="button" class="btn small outline use">Use answer</button></div></div>
+          <div class="sugg"><span class="bar" style="width:90%"></span><span class="bar" style="width:70%"></span>
+            <div class="row"><span class="chip grey">HCPF policy</span><button type="button" class="btn small outline use">Use answer</button></div></div>
+        </div>
+        <div class="card chat">
+          <h3 style="font-size:13px;font-weight:600">Ask the assistant</h3>
+          <div class="chat" id="thread">
+            <div class="bubble me" style="width:72%"><span class="bar" style="width:90%"></span><span class="bar" style="width:55%"></span></div>
+            <div class="bubble bot"><span class="bar" style="width:95%"></span><span class="bar" style="width:70%"></span>
+              <div class="tbl"><span class="h"></span><span class="h"></span><span class="h"></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <span class="src">Sources: Claims API · HCPF policy</span></div>
+          </div>
+          <form class="ask" id="askForm">
+            <label for="askInput" class="sr">Ask the assistant</label>
+            <input id="askInput" type="text" placeholder="Ask about this provider, claim or policy…" autocomplete="off">
+            <button type="submit" class="send" aria-label="Send">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="utility">
+    <span class="item on">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      NICE CXone <span id="callState" style="font-weight:500;color:var(--muted)">· On call</span>
+    </span>
+    <span class="item">Recent calls</span>
+    <span class="item" style="margin-left:auto">Utility bar</span>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  var PRESETS = {
+    start:       { label: 'Call start',    left: 32, right: 26, leftOpen: true,  rightOpen: true },
+    investigate: { label: 'Investigating', left: 22, right: 34, leftOpen: true,  rightOpen: true },
+    wrap:        { label: 'Wrap-up',       left: 22, right: 36, leftOpen: false, rightOpen: true },
+    focus:       { label: 'Focus on case', left: 22, right: 30, leftOpen: false, rightOpen: false }
+  };
+  var PHASES = ['start', 'investigate', 'wrap'];
+  var PHASE_TEXT = { start: '· Call connected', investigate: '· Provider verified', wrap: '· Call ended' };
+  var KEY = 'agentWorkspaceOptionB';
+  var $ = function (id) { return document.getElementById(id); };
+
+  var s = Object.assign({ preset: 'investigate', auto: true }, PRESETS.investigate);
+  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved) s = Object.assign(s, saved); } catch (e) {}
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function clamp(v, lo, hi) { return Math.round(Math.max(lo, Math.min(hi, v))); }
+
+  function render() {
+    $('leftCol').hidden = !s.leftOpen; $('gripLeft').hidden = !s.leftOpen; $('railLeft').hidden = s.leftOpen;
+    $('rightCol').hidden = !s.rightOpen; $('gripRight').hidden = !s.rightOpen; $('railRight').hidden = s.rightOpen;
+    $('leftCol').style.flexBasis = s.left + '%';
+    $('rightCol').style.flexBasis = s.right + '%';
+    $('leftBadge').textContent = s.left + '%';
+    $('rightBadge').textContent = s.right + '%';
+    $('centerBadge').textContent = (100 - (s.leftOpen ? s.left : 0) - (s.rightOpen ? s.right : 0)) + '%';
+    document.querySelectorAll('[data-preset]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-preset') === s.preset));
+    });
+    $('customChip').hidden = s.preset !== 'custom';
+    $('autoToggle').checked = s.auto;
+    $('nextPhase').hidden = !s.auto;
+    save();
+  }
+
+  function applyPreset(id) {
+    var p = PRESETS[id];
+    s.preset = id; s.left = p.left; s.right = p.right; s.leftOpen = p.leftOpen; s.rightOpen = p.rightOpen;
+    render();
+  }
+
+  function setWidth(side, v) {
+    if (side === 'left') s.left = clamp(v, 18, Math.min(40, 70 - (s.rightOpen ? s.right : 0)));
+    else s.right = clamp(v, 22, Math.min(45, 70 - (s.leftOpen ? s.left : 0)));
+    s.preset = 'custom';
+    render();
+  }
+
+  function wireGrip(grip, side) {
+    var drag = null;
+    grip.addEventListener('pointerdown', function (e) {
+      drag = { x: e.clientX, start: side === 'left' ? s.left : s.right, w: $('cols').getBoundingClientRect().width };
+      grip.classList.add('dragging');
+      try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    });
+    grip.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var d = (e.clientX - drag.x) / drag.w * 100;
+      setWidth(side, side === 'left' ? drag.start + d : drag.start - d);
+    });
+    function end() { drag = null; grip.classList.remove('dragging'); }
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+    grip.addEventListener('keydown', function (e) {
+      var step = e.shiftKey ? 10 : 2, now = side === 'left' ? s.left : s.right, sign = side === 'left' ? 1 : -1;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); setWidth(side, now - step * sign); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); setWidth(side, now + step * sign); }
+    });
+  }
+
+  function toggleSide(side) {
+    if (side === 'left') {
+      s.leftOpen = !s.leftOpen;
+      if (s.leftOpen) s.left = Math.min(s.left, 70 - (s.rightOpen ? s.right : 0));
+    } else {
+      s.rightOpen = !s.rightOpen;
+      if (s.rightOpen) s.right = Math.min(s.right, 70 - (s.leftOpen ? s.left : 0));
+    }
+    s.preset = 'custom';
+    render();
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2200);
+  }
+
+  document.querySelectorAll('[data-preset]').forEach(function (b) {
+    b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+  });
+  $('autoToggle').addEventListener('change', function (e) { s.auto = e.target.checked; render(); });
+  $('reset').addEventListener('click', function () { applyPreset('investigate'); toast('Layout reset to default'); });
+  $('collapseLeft').addEventListener('click', function () { toggleSide('left'); });
+  $('railLeft').addEventListener('click', function () { toggleSide('left'); });
+  $('collapseRight').addEventListener('click', function () { toggleSide('right'); });
+  $('railRight').addEventListener('click', function () { toggleSide('right'); });
+  wireGrip($('gripLeft'), 'left');
+  wireGrip($('gripRight'), 'right');
+
+  $('nextPhase').addEventListener('click', function () {
+    var i = PHASES.indexOf(s.preset);
+    var next = PHASES[(i + 1) % PHASES.length];
+    applyPreset(next);
+    $('callState').textContent = PHASE_TEXT[next];
+    if (next === 'start') seconds = 0;
+    toast('CXone: ' + PHASE_TEXT[next].slice(2) + ' → layout "' + PRESETS[next].label + '"');
+  });
+
+  document.querySelectorAll('.use').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var card = b.closest('.sugg'); card.classList.add('used');
+      b.textContent = 'Added'; b.disabled = true;
+      toast('Answer added to the case comment draft');
+    });
+  });
+
+  $('askForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = $('askInput'), q = input.value.trim();
+    if (!q) return;
+    var thread = $('thread');
+    var me = document.createElement('div'); me.className = 'bubble me'; me.textContent = q;
+    thread.appendChild(me);
+    input.value = '';
+    setTimeout(function () {
+      var bot = document.createElement('div'); bot.className = 'bubble bot';
+      var p = document.createElement('div');
+      p.textContent = 'Demo reply: the assistant would answer here from the claims, prior auth and eligibility APIs, case history and HCPF policy, with sources.';
+      var src = document.createElement('span'); src.className = 'src'; src.textContent = 'Sources: [API] · [Policy page]';
+      bot.appendChild(p); bot.appendChild(src); thread.appendChild(bot);
+      if (bot.scrollIntoView) bot.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 600);
+  });
+
+  var seconds = 0;
+  setInterval(function () {
+    seconds += 1;
+    var m = String(Math.floor(seconds / 60)).padStart(2, '0'), sec = String(seconds % 60).padStart(2, '0');
+    $('timer').textContent = m + ':' + sec;
+  }, 1000);
+
+  render();
+})();
+</script>
+</body>
+</html>
