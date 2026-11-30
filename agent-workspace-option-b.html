@@ -38,23 +38,22 @@ h2,h3{margin:0}
 .btn.small{font-size:12px;min-height:32px;padding:0 12px}
 .btn.outline{color:var(--accent);border-color:var(--accent)}
 
-/* Layout toolbar */
-.toolbar{display:flex;align-items:center;gap:12px;padding:10px 12px 0;flex-wrap:wrap}
-.toolbar .lbl{font-size:12px;font-weight:600;color:var(--muted)}
-.seg{display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px}
-.seg button{font-size:12px;font-weight:600;border:0;border-radius:6px;padding:0 12px;min-height:32px;background:transparent;color:var(--text)}
+/* Layout picker (icons) */
+.layout{margin-left:auto;display:flex;align-items:center;gap:6px}
+.seg{display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg button{width:40px;height:28px;border:0;border-radius:6px;padding:0;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.seg button:hover{background:var(--ground);color:var(--text)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
-.custom{font-size:11px;font-weight:600;color:var(--muted);background:#fff;border:1px dashed var(--input);padding:3px 8px;border-radius:999px}
-.toggle{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer}
-.toggle input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
-.hint{margin-left:auto;font-size:12px;color:var(--muted)}
+.seg button:focus-visible,.iconbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.custom{font-size:11px;font-weight:600;color:var(--muted);border:1px dashed var(--input);padding:2px 7px;border-radius:999px}
+.iconbtn.plain{margin-left:0;color:var(--muted)}
 
 /* Columns */
 .cols{flex:1;min-height:0;display:flex;gap:4px;padding:10px 12px 12px}
 .col{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
 .col.side{flex:0 0 25%}
 .col.center{flex:1 1 0}
-.colhead{display:flex;align-items:center;gap:8px;min-height:32px}
+.colhead{display:flex;align-items:center;gap:8px;min-height:36px}
 .colhead h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .iconbtn{margin-left:auto;width:32px;height:32px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text);display:flex;align-items:center;justify-content:center}
 .scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
@@ -115,7 +114,7 @@ h2,h3{margin:0}
 .utility .item.on{background:var(--ground);color:var(--text);font-weight:600}
 .toast{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);background:#1E2A3B;color:#fff;font-size:13px;font-weight:500;padding:10px 16px;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.25)}
 
-@media (max-width:900px){.app{height:auto}.cols{flex-direction:column}.col.side,.col.center{flex:1 1 auto !important}.grip{display:none !important}.rail{flex:0 0 auto;flex-direction:row;padding:10px 14px}.vert{writing-mode:horizontal-tb;transform:none}.hint{margin-left:0}}
+@media (max-width:900px){.app{height:auto}.layout{margin-left:0}.cols{flex-direction:column}.col.side,.col.center{flex:1 1 auto !important}.grip{display:none !important}.rail{flex:0 0 auto;flex-direction:row;padding:10px 14px}.vert{writing-mode:horizontal-tb;transform:none}}
 </style>
 </head>
 <body>
@@ -142,22 +141,6 @@ h2,h3{margin:0}
       <button type="button" class="btn">Transfer</button>
       <button type="button" class="btn primary">Wrap up</button>
     </div>
-  </div>
-
-  <!-- Layout toolbar -->
-  <div class="toolbar">
-    <span class="lbl">Layout</span>
-    <div class="seg" role="group" aria-label="Layout presets">
-      <button type="button" data-preset="start" aria-pressed="false">Call start</button>
-      <button type="button" data-preset="investigate" aria-pressed="true">Investigating</button>
-      <button type="button" data-preset="wrap" aria-pressed="false">Wrap-up</button>
-      <button type="button" data-preset="focus" aria-pressed="false">Focus on case</button>
-    </div>
-    <span class="custom" id="customChip" hidden>Custom</span>
-    <label class="toggle"><input type="checkbox" id="autoToggle" checked> Switch with call phase</label>
-    <button type="button" class="btn small outline" id="nextPhase">Simulate next call phase</button>
-    <span class="hint">Drag a divider or use arrow keys · Saved for each agent</span>
-    <button type="button" class="btn small" id="reset" style="color:var(--accent)">Reset</button>
   </div>
 
   <main class="cols" id="cols">
@@ -203,7 +186,7 @@ h2,h3{margin:0}
         </div>
       </div>
     </section>
-    <button type="button" class="grip" id="gripLeft" aria-label="Resize screen pop (left and right arrow keys)"><span aria-hidden="true"></span></button>
+    <button type="button" class="grip" id="gripLeft" aria-label="Resize screen pop (left and right arrow keys)" title="Drag to resize, or use arrow keys"><span aria-hidden="true"></span></button>
     <button type="button" class="rail left" id="railLeft" aria-label="Expand screen pop" hidden>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
       <span class="vert">Screen pop</span>
@@ -212,7 +195,18 @@ h2,h3{margin:0}
 
     <!-- CENTER: case -->
     <section class="col center" aria-label="Case">
-      <div class="colhead"><h2>Case</h2><span class="chip accent" id="centerBadge">44%</span></div>
+      <div class="colhead"><h2>Case</h2><span class="chip accent" id="centerBadge">44%</span>
+        <div class="layout">
+          <span class="custom" id="customChip" hidden>Custom</span>
+          <div class="seg" role="group" aria-label="Layout presets">
+            <button type="button" data-preset="start" aria-pressed="false" aria-label="Call start" title="Call start: 32 / 42 / 26"><svg width="30" height="20" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="8" height="18" rx="1.5" fill-opacity="0.5" fill="currentColor"/><rect x="11" y="1" width="10" height="18" rx="1.5" fill-opacity="0.5" fill="none"/><rect x="23" y="1" width="6" height="18" rx="1.5" fill-opacity="0.5" fill="none"/></svg></button>
+            <button type="button" data-preset="investigate" aria-pressed="false" aria-label="Investigating" title="Investigating: 22 / 44 / 34"><svg width="30" height="20" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="5" height="18" rx="1.5" fill-opacity="0.5" fill="none"/><rect x="8" y="1" width="12" height="18" rx="1.5" fill-opacity="0.5" fill="none"/><rect x="22" y="1" width="7" height="18" rx="1.5" fill-opacity="0.5" fill="currentColor"/></svg></button>
+            <button type="button" data-preset="wrap" aria-pressed="false" aria-label="Wrap-up" title="Wrap-up: collapsed / 64 / 36"><svg width="30" height="20" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="2" height="18" rx="1.5" fill-opacity="0.5" fill="none"/><rect x="5" y="1" width="14" height="18" rx="1.5" fill-opacity="0.5" fill="currentColor"/><rect x="21" y="1" width="8" height="18" rx="1.5" fill-opacity="0.5" fill="none"/></svg></button>
+            <button type="button" data-preset="focus" aria-pressed="false" aria-label="Focus on case" title="Focus on case: collapsed / 100 / collapsed"><svg width="30" height="20" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="2" height="18" rx="1.5" fill-opacity="0.5" fill="none"/><rect x="5" y="1" width="20" height="18" rx="1.5" fill-opacity="0.5" fill="currentColor"/><rect x="27" y="1" width="2" height="18" rx="1.5" fill-opacity="0.5" fill="none"/></svg></button>
+          </div>
+          <button type="button" class="iconbtn plain" id="reset" aria-label="Reset layout" title="Reset layout"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+        </div>
+      </div>
       <div class="scroll">
         <div class="card">
           <div class="cardhead" style="margin-bottom:10px;justify-content:flex-start">
@@ -255,7 +249,7 @@ h2,h3{margin:0}
       <span class="count">3</span>
       <span class="vert">Agent assist</span>
     </button>
-    <button type="button" class="grip" id="gripRight" aria-label="Resize agent assist (left and right arrow keys)"><span aria-hidden="true"></span></button>
+    <button type="button" class="grip" id="gripRight" aria-label="Resize agent assist (left and right arrow keys)" title="Drag to resize, or use arrow keys"><span aria-hidden="true"></span></button>
     <section class="col side" id="rightCol" aria-label="Agent assist">
       <div class="colhead">
         <h2>Agent assist</h2><span class="chip accent" id="rightBadge">34%</span>
@@ -317,12 +311,10 @@ h2,h3{margin:0}
     wrap:        { label: 'Wrap-up',       left: 22, right: 36, leftOpen: false, rightOpen: true },
     focus:       { label: 'Focus on case', left: 22, right: 30, leftOpen: false, rightOpen: false }
   };
-  var PHASES = ['start', 'investigate', 'wrap'];
-  var PHASE_TEXT = { start: '· Call connected', investigate: '· Provider verified', wrap: '· Call ended' };
-  var KEY = 'agentWorkspaceOptionB';
+  var KEY = 'agentWorkspaceOptionB.v2';
   var $ = function (id) { return document.getElementById(id); };
 
-  var s = Object.assign({ preset: 'investigate', auto: true }, PRESETS.investigate);
+  var s = Object.assign({ preset: 'investigate' }, PRESETS.investigate);
   try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved) s = Object.assign(s, saved); } catch (e) {}
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
@@ -340,8 +332,6 @@ h2,h3{margin:0}
       b.setAttribute('aria-pressed', String(b.getAttribute('data-preset') === s.preset));
     });
     $('customChip').hidden = s.preset !== 'custom';
-    $('autoToggle').checked = s.auto;
-    $('nextPhase').hidden = !s.auto;
     save();
   }
 
@@ -402,7 +392,6 @@ h2,h3{margin:0}
   document.querySelectorAll('[data-preset]').forEach(function (b) {
     b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
   });
-  $('autoToggle').addEventListener('change', function (e) { s.auto = e.target.checked; render(); });
   $('reset').addEventListener('click', function () { applyPreset('investigate'); toast('Layout reset to default'); });
   $('collapseLeft').addEventListener('click', function () { toggleSide('left'); });
   $('railLeft').addEventListener('click', function () { toggleSide('left'); });
@@ -410,15 +399,6 @@ h2,h3{margin:0}
   $('railRight').addEventListener('click', function () { toggleSide('right'); });
   wireGrip($('gripLeft'), 'left');
   wireGrip($('gripRight'), 'right');
-
-  $('nextPhase').addEventListener('click', function () {
-    var i = PHASES.indexOf(s.preset);
-    var next = PHASES[(i + 1) % PHASES.length];
-    applyPreset(next);
-    $('callState').textContent = PHASE_TEXT[next];
-    if (next === 'start') seconds = 0;
-    toast('CXone: ' + PHASE_TEXT[next].slice(2) + ' → layout "' + PRESETS[next].label + '"');
-  });
 
   document.querySelectorAll('.use').forEach(function (b) {
     b.addEventListener('click', function () {
